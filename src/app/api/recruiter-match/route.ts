@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { projects } from "@/data/projects";
-import { skills, experiences } from "@/data/portfolio";
+import { skills, experiences } from "@/data/profile";
 import { certificates } from "@/data/certificates";
 
 const SYSTEM_INSTRUCTION = `You are an expert Senior Technical Recruiter and AI Hiring Manager.
