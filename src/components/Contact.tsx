@@ -15,8 +15,30 @@ export default function Contact() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [isOptimizing, setIsOptimizing] = useState(false); // New State
   const [error, setError] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
+
+  const handleOptimize = async () => {
+    if (!formData.message || formData.message.length < 5) return;
+
+    setIsOptimizing(true);
+    try {
+      const res = await fetch("/api/optimize-message", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: formData.message }),
+      });
+      const data = await res.json();
+      if (data.polishedMessage) {
+        setFormData(prev => ({ ...prev, message: data.polishedMessage }));
+      }
+    } catch (err) {
+      console.error("Optimization failed", err);
+    } finally {
+      setIsOptimizing(false);
+    }
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
@@ -31,13 +53,13 @@ export default function Contact() {
     e.preventDefault();
     setIsSubmitting(true);
     setError("");
-    
+
     try {
       // Validate form data
       if (!formData.name.trim() || !formData.email.trim() || !formData.subject.trim() || !formData.message.trim()) {
         throw new Error("Please fill in all required fields");
       }
-      
+
       // Email validation
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(formData.email)) {
@@ -75,13 +97,13 @@ export default function Contact() {
         const mailtoLink = `mailto:shivamkr1710@gmail.com?subject=${subject}&body=${body}`;
         window.open(mailtoLink, '_blank');
       }
-      
+
       setSubmitted(true);
       setFormData({ name: "", email: "", subject: "", message: "" });
-      
+
       // Reset success message after 8 seconds
       setTimeout(() => setSubmitted(false), 8000);
-      
+
     } catch (error: any) {
       console.error('Error sending email:', error);
       setError(error.message || "Failed to send message. Please try again later.");
@@ -173,19 +195,19 @@ export default function Contact() {
             <span className="text-lg text-purple-600 font-semibold">Let's Work Together</span>
             <MessageCircle className="w-6 h-6 text-purple-600" />
           </motion.div>
-          
+
           <motion.h2
             variants={fadeInUp}
             className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6"
           >
             Get In <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Touch</span>
           </motion.h2>
-          
+
           <motion.p
             variants={fadeInUp}
             className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto"
           >
-            Have a project in mind or want to discuss opportunities? 
+            Have a project in mind or want to discuss opportunities?
             I'd love to hear from you. Let's create something amazing together!
           </motion.p>
         </motion.div>
@@ -287,25 +309,42 @@ export default function Contact() {
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Message *
                 </label>
-                <textarea
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  required
-                  rows={6}
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white transition-all duration-300 resize-none hover:border-purple-400 dark:hover:border-purple-500"
-                  placeholder="Tell me about your project, ask a question, or just say hi! I'd love to hear from you. 🚀"
-                />
+                <div className="relative">
+                  <textarea
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    required
+                    rows={6}
+                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white transition-all duration-300 resize-none hover:border-purple-400 dark:hover:border-purple-500 pr-12" // Added pr-12 for button space
+                    placeholder="Tell me about your project, ask a question, or just say hi! I'd love to hear from you. 🚀"
+                  />
+                  {/* AI Polish Button */}
+                  <motion.button
+                    type="button"
+                    onClick={handleOptimize}
+                    disabled={isOptimizing || !formData.message || formData.message.length < 5}
+                    className="absolute bottom-4 right-4 p-2 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 hover:bg-purple-200 dark:hover:bg-purple-900/60 transition-colors disabled:opacity-0 disabled:cursor-not-allowed"
+                    title="Polish with AI"
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                  >
+                    {isOptimizing ? (
+                      <div className="w-5 h-5 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <Sparkles className="w-5 h-5" />
+                    )}
+                  </motion.button>
+                </div>
               </motion.div>
 
               <motion.button
                 type="submit"
                 disabled={isSubmitting || submitted}
-                className={`group relative w-full px-8 py-4 rounded-lg text-white font-semibold transition-all duration-300 overflow-hidden ${
-                  isSubmitting || submitted
-                    ? 'bg-gray-400 dark:bg-gray-600 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-purple-600 to-pink-600 hover:shadow-xl hover:shadow-purple-500/25'
-                }`}
+                className={`group relative w-full px-8 py-4 rounded-lg text-white font-semibold transition-all duration-300 overflow-hidden ${isSubmitting || submitted
+                  ? 'bg-gray-400 dark:bg-gray-600 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-purple-600 to-pink-600 hover:shadow-xl hover:shadow-purple-500/25'
+                  }`}
                 variants={fadeInUp}
                 whileHover={!isSubmitting && !submitted ? { scale: 1.02 } : {}}
                 whileTap={!isSubmitting && !submitted ? { scale: 0.98 } : {}}
@@ -316,7 +355,7 @@ export default function Contact() {
                     className="absolute inset-0 bg-gradient-to-r from-pink-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                   />
                 )}
-                
+
                 {/* Content */}
                 <div className="relative z-10 flex items-center justify-center gap-3">
                   {isSubmitting ? (
@@ -346,7 +385,7 @@ export default function Contact() {
                     </>
                   )}
                 </div>
-                
+
                 {/* Glow effect */}
                 {!isSubmitting && !submitted && (
                   <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg blur opacity-75 group-hover:opacity-100 transition-opacity -z-10"></div>
@@ -366,7 +405,7 @@ export default function Contact() {
             {/* Contact Details */}
             <div className="space-y-6">
               <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Contact Information</h3>
-              
+
               {contactInfo.map((info, index) => (
                 <motion.a
                   key={info.title}

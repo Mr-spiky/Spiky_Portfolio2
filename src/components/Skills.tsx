@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { skills } from "@/data/portfolio";
+import { skills } from "@/data/profile";
 import { fadeInUp, fadeInLeft, fadeInRight, staggerContainer } from "@/lib/utils";
 import { Sparkles, TrendingUp } from "lucide-react";
 
@@ -27,19 +27,19 @@ export default function Skills() {
             <span className="text-lg text-purple-600 font-semibold">Technical Expertise</span>
             <TrendingUp className="w-6 h-6 text-purple-600" />
           </motion.div>
-          
+
           <motion.h2
             variants={fadeInUp}
             className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6"
           >
             My <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Skills</span>
           </motion.h2>
-          
+
           <motion.p
             variants={fadeInUp}
             className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto"
           >
-            A comprehensive overview of my technical skills and proficiency levels 
+            A comprehensive overview of my technical skills and proficiency levels
             across different technologies and tools.
           </motion.p>
         </motion.div>
@@ -86,7 +86,7 @@ export default function Skills() {
                         {tech.level}%
                       </span>
                     </div>
-                    
+
                     <div className="relative h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                       <motion.div
                         className="absolute top-0 left-0 h-full bg-gradient-to-r from-purple-600 to-pink-600 rounded-full"
@@ -99,7 +99,7 @@ export default function Skills() {
                         }}
                         viewport={{ once: true }}
                       />
-                      
+
                       {/* Animated shimmer effect */}
                       <motion.div
                         className="absolute top-0 left-0 h-full w-full bg-gradient-to-r from-transparent via-white/30 to-transparent"

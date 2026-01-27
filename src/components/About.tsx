@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { Download, MapPin, Calendar, Coffee, Code2, Heart, Sparkles } from "lucide-react";
-import { experiences } from "@/data/portfolio";
+import { experiences } from "@/data/profile";
 import { fadeInUp, fadeInLeft, fadeInRight, staggerContainer } from "@/lib/utils";
 
 export default function About() {
@@ -32,7 +32,7 @@ export default function About() {
             <span className="text-lg text-purple-600 font-semibold">Get to Know Me</span>
             <Heart className="w-6 h-6 text-purple-600" />
           </motion.div>
-          
+
           <motion.h2
             variants={fadeInUp}
             className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6"
@@ -70,12 +70,12 @@ export default function About() {
                     blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
                     onError={handleImageError}
                   />
-                  
+
                   {/* Subtle overlay for better contrast */}
                   <div className="absolute inset-0 bg-gradient-to-t from-purple-900/20 via-transparent to-transparent"></div>
                 </div>
               </div>
-              
+
               {/* Floating Icons */}
               <motion.div
                 className="absolute -top-4 -right-4 w-12 h-12 bg-white dark:bg-gray-800 rounded-full shadow-xl flex items-center justify-center backdrop-blur-sm"
@@ -85,7 +85,7 @@ export default function About() {
               >
                 <Code2 className="w-6 h-6 text-purple-600" />
               </motion.div>
-              
+
               <motion.div
                 className="absolute -bottom-4 -left-4 w-12 h-12 bg-white dark:bg-gray-800 rounded-full shadow-xl flex items-center justify-center backdrop-blur-sm"
                 animate={{ y: [0, 10, 0] }}
@@ -94,11 +94,11 @@ export default function About() {
               >
                 <Coffee className="w-6 h-6 text-pink-600" />
               </motion.div>
-              
+
               {/* Sparkle effect */}
               <motion.div
                 className="absolute top-1/4 right-1/4 w-4 h-4"
-                animate={{ 
+                animate={{
                   scale: [1, 1.5, 1],
                   opacity: [0.3, 1, 0.3],
                   rotate: [0, 180, 360]
@@ -111,23 +111,23 @@ export default function About() {
 
             {/* Personal Details */}
             <div className="space-y-4">
-              <motion.div 
+              <motion.div
                 className="flex items-center gap-3 text-gray-700 dark:text-gray-300"
                 whileHover={{ x: 10 }}
               >
                 <MapPin className="w-5 h-5 text-purple-600" />
                 <span>Based in India</span>
               </motion.div>
-              
-              <motion.div 
+
+              <motion.div
                 className="flex items-center gap-3 text-gray-700 dark:text-gray-300"
                 whileHover={{ x: 10 }}
               >
                 <Calendar className="w-5 h-5 text-purple-600" />
                 <span>Available for Freelance</span>
               </motion.div>
-              
-              <motion.div 
+
+              <motion.div
                 className="flex items-center gap-3 text-gray-700 dark:text-gray-300"
                 whileHover={{ x: 10 }}
               >
@@ -148,7 +148,7 @@ export default function About() {
               <motion.div
                 className="absolute inset-0 bg-gradient-to-r from-pink-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
               />
-              
+
               {/* Content */}
               <div className="relative z-10 flex items-center gap-3">
                 <motion.div
@@ -159,7 +159,7 @@ export default function About() {
                 </motion.div>
                 <span>Download Resume</span>
               </div>
-              
+
               {/* Sparkle effect */}
               <motion.div
                 className="absolute -top-1 -right-1 z-20"
@@ -167,7 +167,7 @@ export default function About() {
               >
                 <Sparkles className="w-4 h-4 text-yellow-300" />
               </motion.div>
-              
+
               {/* Glow effect */}
               <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full blur opacity-75 group-hover:opacity-100 transition-opacity -z-10"></div>
             </motion.a>
@@ -183,22 +183,22 @@ export default function About() {
           >
             {/* Description */}
             <div className="space-y-6">
-              <motion.p 
+              <motion.p
                 className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed"
                 variants={fadeInUp}
               >
-                Hi there! I'm <span className="font-semibold text-purple-600">Shivam Kumar</span>, 
-                a passionate Full Stack Developer with a love for creating exceptional digital experiences. 
-                I specialize in modern web technologies and have a knack for turning complex problems 
+                Hi there! I'm <span className="font-semibold text-purple-600">Shivam Kumar</span>,
+                a passionate Full Stack Developer with a love for creating exceptional digital experiences.
+                I specialize in modern web technologies and have a knack for turning complex problems
                 into simple, elegant solutions.
               </motion.p>
-              
-              <motion.p 
+
+              <motion.p
                 className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed"
                 variants={fadeInUp}
               >
-                When I'm not coding, you'll find me exploring new technologies, contributing to open-source 
-                projects, or enjoying a good cup of coffee while brainstorming the next big idea. 
+                When I'm not coding, you'll find me exploring new technologies, contributing to open-source
+                projects, or enjoying a good cup of coffee while brainstorming the next big idea.
                 I believe in writing clean, maintainable code and creating user experiences that delight.
               </motion.p>
             </div>
@@ -267,9 +267,9 @@ export default function About() {
                       {exp.period}
                     </span>
                   </div>
-                  
+
                   <p className="text-gray-600 dark:text-gray-300 mb-4">{exp.description}</p>
-                  
+
                   <div className="space-y-2">
                     {exp.achievements.map((achievement, achIndex) => (
                       <motion.div

@@ -28,7 +28,7 @@ export default function Navbar() {
 
     // Use passive listener for better performance
     window.addEventListener("scroll", handleScroll, { passive: true });
-    
+
     // Close mobile menu on scroll
     const handleScrollClose = () => {
       if (isOpen && window.scrollY > 100) {
@@ -36,7 +36,7 @@ export default function Navbar() {
       }
     };
     window.addEventListener("scroll", handleScrollClose, { passive: true });
-    
+
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("scroll", handleScrollClose);
@@ -69,11 +69,10 @@ export default function Navbar() {
 
   return (
     <motion.nav
-      className={`fixed top-0 w-full z-50 transition-all duration-500 ${
-        scrolled
+      className={`fixed top-0 w-full z-50 transition-all duration-500 ${scrolled
           ? "bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-2xl border-b border-gray-200/20 dark:border-gray-700/20"
           : "bg-transparent"
-      }`}
+        }`}
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.8, ease: "easeOut" }}
@@ -81,7 +80,7 @@ export default function Navbar() {
       {/* Enhanced animated background gradient */}
       <AnimatePresence>
         {scrolled && (
-          <motion.div 
+          <motion.div
             className="absolute inset-0 bg-gradient-to-r from-purple-500/5 via-pink-500/5 to-blue-500/5"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -90,7 +89,7 @@ export default function Navbar() {
           />
         )}
       </AnimatePresence>
-      
+
       {/* Subtle floating particles effect */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none" suppressHydrationWarning>
         {[
@@ -118,7 +117,7 @@ export default function Navbar() {
           />
         ))}
       </div>
-      
+
       <div className="container mx-auto px-6 relative">
         <div className="flex items-center justify-between h-20">
           {/* Enhanced Logo */}
@@ -157,16 +156,16 @@ export default function Navbar() {
                     delay: 0.5,
                   }}
                 />
-                
+
                 {/* Main icon with gradient */}
                 <div className="relative w-12 h-12 bg-gradient-to-br from-purple-600 via-pink-600 to-blue-600 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-purple-500/25 transition-shadow duration-300">
                   <Code className="w-6 h-6 text-white" />
                   <Sparkles className="absolute -top-1 -right-1 w-4 h-4 text-yellow-400 animate-pulse" />
                 </div>
               </div>
-              
+
               <div className="flex flex-col">
-                <motion.span 
+                <motion.span
                   className="text-2xl font-bold bg-gradient-to-r from-gray-900 via-purple-600 to-pink-600 dark:from-white dark:via-purple-400 dark:to-pink-400 bg-clip-text text-transparent"
                   whileHover={{ scale: 1.05 }}
                 >
@@ -186,11 +185,10 @@ export default function Navbar() {
                 return item.type === "route" ? (
                   <Link key={item.name} href={item.href}>
                     <motion.div
-                      className={`relative px-4 py-2 rounded-xl font-medium cursor-pointer transition-all duration-300 group ${
-                        isActive 
-                          ? "text-white shadow-lg" 
+                      className={`relative px-4 py-2 rounded-xl font-medium cursor-pointer transition-all duration-300 group ${isActive
+                          ? "text-white shadow-lg"
                           : "text-gray-700 dark:text-gray-300 hover:text-white"
-                      }`}
+                        }`}
                       onMouseEnter={() => setHoveredItem(item.name)}
                       onMouseLeave={() => setHoveredItem(null)}
                       whileHover={{ scale: 1.05 }}
@@ -209,13 +207,13 @@ export default function Navbar() {
                           />
                         )}
                       </AnimatePresence>
-                      
+
                       {/* Icon and text */}
                       <div className="relative z-10 flex items-center gap-2">
                         <item.icon className="w-4 h-4" />
                         <span className="text-sm">{item.name}</span>
                       </div>
-                      
+
                       {/* Sparkle effect on hover */}
                       {hoveredItem === item.name && (
                         <motion.div
@@ -233,11 +231,10 @@ export default function Navbar() {
                   <motion.button
                     key={item.name}
                     onClick={() => handleNavigation(item)}
-                    className={`relative px-4 py-2 rounded-xl font-medium cursor-pointer transition-all duration-300 group ${
-                      hoveredItem === item.name 
-                        ? "text-white" 
+                    className={`relative px-4 py-2 rounded-xl font-medium cursor-pointer transition-all duration-300 group ${hoveredItem === item.name
+                        ? "text-white"
                         : "text-gray-700 dark:text-gray-300 hover:text-white"
-                    }`}
+                      }`}
                     onMouseEnter={() => setHoveredItem(item.name)}
                     onMouseLeave={() => setHoveredItem(null)}
                     whileHover={{ scale: 1.05 }}
@@ -256,13 +253,13 @@ export default function Navbar() {
                         />
                       )}
                     </AnimatePresence>
-                    
+
                     {/* Icon and text */}
                     <div className="relative z-10 flex items-center gap-2">
                       <item.icon className="w-4 h-4" />
                       <span className="text-sm">{item.name}</span>
                     </div>
-                    
+
                     {/* Sparkle effect on hover */}
                     {hoveredItem === item.name && (
                       <motion.div
@@ -277,8 +274,18 @@ export default function Navbar() {
                   </motion.button>
                 );
               })}
+
+              <Link href="/recruiter">
+                <motion.div
+                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold text-sm shadow-lg hover:shadow-purple-500/25 transition-all cursor-pointer"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  Hiring?
+                </motion.div>
+              </Link>
             </div>
-            
+
             {/* Enhanced Theme Toggle */}
             <motion.button
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
@@ -292,7 +299,7 @@ export default function Navbar() {
                 className="absolute inset-0 bg-gradient-to-r from-yellow-400 to-orange-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                 initial={false}
               />
-              
+
               {/* Icon with rotation animation */}
               <motion.div
                 className="relative z-10"
@@ -339,7 +346,7 @@ export default function Navbar() {
                 )}
               </motion.div>
             </motion.button>
-            
+
             {/* Animated Hamburger Menu */}
             <motion.button
               onClick={() => setIsOpen(!isOpen)}
@@ -352,7 +359,7 @@ export default function Navbar() {
                 className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                 initial={false}
               />
-              
+
               {/* Hamburger Icon with custom animation */}
               <div className="relative z-10 w-6 h-6 flex flex-col justify-center items-center">
                 <motion.span
@@ -387,17 +394,16 @@ export default function Navbar() {
             >
               {/* Gradient overlay */}
               <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-pink-500/5 to-blue-500/5"></div>
-              
+
               <div className="relative px-6 py-6 space-y-2">
                 {navItems.map((item, index) => (
                   item.type === "route" ? (
                     <Link key={item.name} href={item.href}>
                       <motion.div
-                        className={`flex items-center space-x-4 w-full text-left p-4 rounded-xl transition-all duration-300 group ${
-                          pathname === item.href 
-                            ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg" 
+                        className={`flex items-center space-x-4 w-full text-left p-4 rounded-xl transition-all duration-300 group ${pathname === item.href
+                            ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg"
                             : "text-gray-700 dark:text-gray-300 hover:bg-white/20 dark:hover:bg-gray-800/20"
-                        }`}
+                          }`}
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: index * 0.1, duration: 0.3 }}
@@ -406,14 +412,13 @@ export default function Navbar() {
                         onClick={() => setIsOpen(false)}
                       >
                         {/* Icon with gradient background */}
-                        <div className={`p-2 rounded-lg ${
-                          pathname === item.href 
-                            ? "bg-white/20" 
+                        <div className={`p-2 rounded-lg ${pathname === item.href
+                            ? "bg-white/20"
                             : "bg-gradient-to-r " + item.color + " bg-opacity-20"
-                        }`}>
+                          }`}>
                           <item.icon className="w-5 h-5" />
                         </div>
-                        
+
                         <div className="flex-1">
                           <span className="font-medium">{item.name}</span>
                           {pathname === item.href && (
@@ -428,7 +433,7 @@ export default function Navbar() {
                             </motion.div>
                           )}
                         </div>
-                        
+
                         {/* Arrow indicator */}
                         <motion.div
                           className="text-current opacity-50"
@@ -453,11 +458,11 @@ export default function Navbar() {
                       <div className={`p-2 rounded-lg bg-gradient-to-r ${item.color} bg-opacity-20`}>
                         <item.icon className="w-5 h-5" />
                       </div>
-                      
+
                       <div className="flex-1">
                         <span className="font-medium">{item.name}</span>
                       </div>
-                      
+
                       {/* Arrow indicator */}
                       <motion.div
                         className="text-current opacity-50"
@@ -468,7 +473,7 @@ export default function Navbar() {
                     </motion.button>
                   )
                 ))}
-                
+
                 {/* Mobile Menu Footer */}
                 <motion.div
                   className="pt-4 mt-4 border-t border-gray-200/20 dark:border-gray-700/20"

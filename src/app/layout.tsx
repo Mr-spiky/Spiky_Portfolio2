@@ -2,6 +2,7 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import ChatWidget from "@/components/ChatWidget";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -13,18 +14,19 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://yourwebsite.com",
+    url: "https://spiky-portfolio.vercel.app",
     title: "Shivam Kumar - Full Stack Developer",
     description: "Passionate Full Stack Developer creating exceptional digital experiences",
     siteName: "Shivam Kumar Portfolio",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Shivam Kumar - Full Stack Developer", 
+    title: "Shivam Kumar - Full Stack Developer",
     description: "Passionate Full Stack Developer creating exceptional digital experiences",
     creator: "@mrspiky",
   },
   robots: "index, follow",
+  metadataBase: new URL("https://spiky-portfolio.vercel.app"),
 };
 
 export const viewport: Viewport = {
@@ -47,6 +49,7 @@ export default function RootLayout({
           disableTransitionOnChange={false}
         >
           {children}
+          <ChatWidget />
         </ThemeProvider>
       </body>
     </html>

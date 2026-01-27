@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ExternalLink, Github, Filter, Code, Sparkles } from "lucide-react";
-import { 
-  projects, 
-  getFeaturedProjects, 
+import { ExternalLink, Github, Filter, Code, Sparkles, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import {
+  projects,
+  getFeaturedProjects,
   getProjectCategories,
   type Project,
-  type ProjectCategory 
+  type ProjectCategory
 } from "@/data/projects";
 import { fadeInUp, staggerContainer } from "@/lib/utils";
 
@@ -17,10 +18,17 @@ export default function Projects() {
   const [hoveredProject, setHoveredProject] = useState<number | null>(null);
 
   const categories: string[] = ["All", ...getProjectCategories()];
-  
-  const filteredProjects = filter === "All" 
+
+  const filteredProjects = filter === "All"
     ? projects // Show ALL projects when "All" is selected
     : projects.filter(project => project.category === filter);
+
+  // Sort: Featured projects first, then by ID (descending/newest)
+  filteredProjects.sort((a, b) => {
+    if (a.featured && !b.featured) return -1;
+    if (!a.featured && b.featured) return 1;
+    return b.id - a.id; // Newest first
+  });
 
   const getCategoryColor = (category: string) => {
     const colors = {
@@ -54,19 +62,19 @@ export default function Projects() {
             <span className="text-lg text-purple-600 font-semibold">Featured Work</span>
             <Sparkles className="w-6 h-6 text-purple-600" />
           </motion.div>
-          
+
           <motion.h2
             variants={fadeInUp}
             className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6"
           >
             My <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Projects</span>
           </motion.h2>
-          
+
           <motion.p
             variants={fadeInUp}
             className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto"
           >
-            A collection of my recent work, showcasing modern web development, 
+            A collection of my recent work, showcasing modern web development,
             innovative solutions, and creative problem-solving.
           </motion.p>
         </motion.div>
@@ -83,11 +91,10 @@ export default function Projects() {
             <motion.button
               key={category}
               onClick={() => setFilter(category)}
-              className={`px-6 py-3 rounded-full font-medium transition-all duration-300 ${
-                filter === category
-                  ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg"
-                  : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
-              }`}
+              className={`px-6 py-3 rounded-full font-medium transition-all duration-300 ${filter === category
+                ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg"
+                : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
+                }`}
               variants={fadeInUp}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -135,18 +142,17 @@ export default function Projects() {
                       <Code className="w-16 h-16 text-white opacity-70" />
                     </div>
                   )}
-                  
+
                   {/* Category Badge */}
-                  <div className={`absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-semibold text-white ${getCategoryColor(project.category)}`}>
+                  <div className={`absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-semibold text-white ${getCategoryColor(project.category)} z-10`}>
                     {project.category}
                   </div>
 
                   {/* Status Badge */}
-                  <div className={`absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-semibold ${
-                    project.status === "Completed" 
-                      ? "bg-green-500 text-white" 
-                      : "bg-yellow-500 text-white"
-                  }`}>
+                  <div className={`absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-semibold ${project.status === "Completed"
+                    ? "bg-green-500 text-white"
+                    : "bg-yellow-500 text-white"
+                    }`}>
                     {project.status}
                   </div>
 
@@ -188,10 +194,12 @@ export default function Projects() {
 
                 {/* Project Content */}
                 <div className="p-6">
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2 group-hover:text-purple-600 transition-colors">
-                    {project.title}
-                  </h3>
-                  
+                  <Link href={`/projects/${project.slug}`} className="group-hover:text-purple-600 transition-colors">
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                      {project.title}
+                    </h3>
+                  </Link>
+
                   <p className="text-gray-600 dark:text-gray-300 mb-4 text-sm leading-relaxed">
                     {project.description}
                   </p>
@@ -210,21 +218,19 @@ export default function Projects() {
 
                   {/* Links */}
                   <div className="flex gap-3">
+                    <Link
+                      href={`/projects/${project.slug}`}
+                      className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 text-white text-center py-2 rounded-lg font-medium hover:shadow-lg hover:shadow-purple-500/25 transition-all duration-300 flex items-center justify-center gap-2"
+                    >
+                      Case Study <ArrowRight className="w-4 h-4" />
+                    </Link>
                     <a
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 text-white text-center py-2 rounded-lg font-medium hover:shadow-lg hover:shadow-purple-500/25 transition-all duration-300"
-                    >
-                      Live Demo
-                    </a>
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className="flex-1 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-center py-2 rounded-lg font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-300"
                     >
-                      Code
+                      Live Demo
                     </a>
                   </div>
                 </div>
@@ -278,6 +284,6 @@ export default function Projects() {
           </motion.div>
         )}
       </div>
-    </section>
+    </section >
   );
 }

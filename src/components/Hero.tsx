@@ -1,54 +1,45 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronDown, Github, Linkedin, Mail, Code, Sparkles } from "lucide-react";
 import { fadeInUp, staggerContainer } from "@/lib/utils";
 import Link from "next/link";
 
 export default function Hero() {
-  // Predefined positions to avoid hydration mismatch
-  const particlePositions = [
-    { left: 10, top: 20 }, { left: 85, top: 15 }, { left: 25, top: 80 }, { left: 70, top: 75 },
-    { left: 45, top: 10 }, { left: 90, top: 50 }, { left: 15, top: 60 }, { left: 60, top: 25 },
-    { left: 35, top: 90 }, { left: 80, top: 35 }, { left: 5, top: 45 }, { left: 55, top: 85 },
-    { left: 95, top: 70 }, { left: 40, top: 5 }, { left: 20, top: 55 }, { left: 75, top: 95 },
-    { left: 65, top: 40 }, { left: 30, top: 70 }, { left: 50, top: 30 }, { left: 85, top: 85 }
-  ];
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const { clientX, clientY, currentTarget } = e;
+    const { left, top } = currentTarget.getBoundingClientRect();
+    setMousePosition({
+      x: clientX - left,
+      y: clientY - top,
+    });
+  };
 
   return (
-    <section className="min-h-screen relative overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-      {/* Animated Background Elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-purple-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-pink-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-4000"></div>
-      </div>
+    <section
+      className="min-h-screen relative w-full bg-slate-950 flex flex-col items-center justify-center overflow-hidden"
+      onMouseMove={handleMouseMove}
+    >
+      {/* Grid Pattern Background */}
+      <div className="absolute inset-0 bg-dot-white/[0.1] pointer-events-none" />
 
-      {/* Floating Particles */}
-      <div className="absolute inset-0" suppressHydrationWarning>
-        {particlePositions.map((position, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-2 h-2 bg-white rounded-full opacity-20"
-            style={{
-              left: `${position.left}%`,
-              top: `${position.top}%`,
-            }}
-            animate={{
-              y: [-20, 20],
-              opacity: [0.2, 0.8, 0.2],
-            }}
-            transition={{
-              duration: 3 + (i % 3),
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: i * 0.2,
-            }}
-          />
-        ))}
-      </div>
+      {/* Radial Gradient Pointer (The Spotlight) */}
+      <div
+        className="pointer-events-none absolute inset-0 transition duration-300 transform lg:block hidden"
+        style={{
+          background: `radial-gradient(600px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(139, 92, 246, 0.15), transparent 80%)`
+        }}
+      />
 
-      <div className="relative z-10 container mx-auto px-6 min-h-screen flex items-center">
+      {/* Secondary Ambient Light */}
+      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-purple-500 to-transparent opacity-20" />
+      <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-cyan-500 to-transparent opacity-20" />
+
+
+      <div className="relative z-10 container mx-auto px-6 h-full flex flex-col justify-center items-center pt-20">
         <motion.div
           className="max-w-4xl mx-auto text-center"
           variants={staggerContainer}
@@ -58,21 +49,22 @@ export default function Hero() {
           {/* Greeting */}
           <motion.div
             variants={fadeInUp}
-            className="flex items-center justify-center gap-2 mb-6"
+            className="inline-flex items-center justify-center gap-2 mb-8 px-4 py-1.5 rounded-full border border-purple-500/30 bg-purple-500/10 backdrop-blur-sm"
           >
-            <Sparkles className="w-6 h-6 text-yellow-400" />
-            <span className="text-lg text-gray-300 font-medium">
+            <Sparkles className="w-4 h-4 text-purple-400" />
+            <span className="text-sm text-purple-200 font-medium">
               Hello, I'm
             </span>
-            <Sparkles className="w-6 h-6 text-yellow-400" />
           </motion.div>
 
           {/* Name with Gradient */}
           <motion.h1
             variants={fadeInUp}
-            className="text-5xl md:text-7xl lg:text-8xl font-bold mb-6 bg-gradient-to-r from-white via-purple-200 to-purple-400 bg-clip-text text-transparent"
+            className="text-5xl md:text-7xl lg:text-8xl font-bold mb-6 tracking-tight"
           >
-            Shivam Kumar
+            <span className="bg-gradient-to-b from-white to-white/70 bg-clip-text text-transparent">
+              Shivam Kumar
+            </span>
           </motion.h1>
 
           {/* Animated Title */}
@@ -86,12 +78,12 @@ export default function Hero() {
                 backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
               }}
               transition={{
-                duration: 3,
+                duration: 5,
                 repeat: Infinity,
                 ease: "linear",
               }}
               style={{
-                background: "linear-gradient(90deg, #8B5CF6, #06B6D4, #10B981, #8B5CF6)",
+                background: "linear-gradient(90deg, #A78BFA, #2DD4BF, #F472B6, #A78BFA)",
                 backgroundSize: "200% 100%",
                 backgroundClip: "text",
                 WebkitBackgroundClip: "text",
@@ -101,7 +93,7 @@ export default function Hero() {
               Full Stack Developer
             </motion.span>
             <motion.span
-              className="inline-block ml-2"
+              className="inline-block ml-3 align-middle"
               animate={{ rotate: [0, 10, -10, 0] }}
               transition={{
                 duration: 2,
@@ -109,17 +101,17 @@ export default function Hero() {
                 ease: "easeInOut",
               }}
             >
-              <Code className="w-8 h-8 md:w-12 md:h-12 text-purple-400" />
+              <Code className="w-8 h-8 md:w-10 md:h-10 text-purple-400" />
             </motion.span>
           </motion.div>
 
           {/* Description */}
           <motion.p
             variants={fadeInUp}
-            className="text-lg md:text-xl text-gray-400 mb-12 max-w-3xl mx-auto leading-relaxed"
+            className="text-lg md:text-xl text-gray-400 mb-12 max-w-2xl mx-auto leading-relaxed"
           >
-            I craft exceptional digital experiences with cutting-edge technologies. 
-            From stunning frontends to robust backends, I bring ideas to life with 
+            I craft exceptional digital experiences with cutting-edge technologies.
+            From stunning frontends to robust backends, I bring ideas to life with
             passion, creativity, and clean code.
           </motion.p>
 
@@ -128,25 +120,30 @@ export default function Hero() {
             variants={fadeInUp}
             className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16"
           >
-            <Link href="/projects">
-              <motion.div
-                className="group relative px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full text-white font-semibold text-lg transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/25 hover:scale-105 cursor-pointer"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <span className="relative z-10">View My Work</span>
-                <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full blur opacity-75 group-hover:opacity-100 transition-opacity"></div>
-              </motion.div>
-            </Link>
-
-            <motion.a
-              href="mailto:shivamkr1710@gmail.com"
-              className="group px-8 py-4 border-2 border-purple-400 rounded-full text-purple-400 font-semibold text-lg transition-all duration-300 hover:bg-purple-400 hover:text-white hover:shadow-xl hover:shadow-purple-400/25"
+            {/* Ask AI Button */}
+            <motion.button
+              onClick={() => window.dispatchEvent(new Event('open-chat'))}
+              className="group relative px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full text-white font-bold text-lg transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/25 hover:scale-105 cursor-pointer overflow-hidden"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              Let's Connect
-            </motion.a>
+              <div className="flex items-center gap-2 relative z-10">
+                <Sparkles className="w-5 h-5 text-white" />
+                <span>Ask AI</span>
+              </div>
+            </motion.button>
+
+            {/* Recruiter Match Button */}
+            <Link href="/recruiter">
+              <motion.div
+                className="group px-8 py-4 bg-slate-800/50 border border-slate-700 backdrop-blur-md rounded-full text-white font-semibold text-lg transition-all duration-300 hover:bg-slate-800 hover:border-purple-500/50 hover:shadow-lg hover:shadow-purple-900/20 flex items-center gap-2"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Code className="w-5 h-5 text-purple-400" />
+                <span>Hiring? Match JD</span>
+              </motion.div>
+            </Link>
           </motion.div>
 
           {/* Social Links */}
@@ -162,13 +159,14 @@ export default function Hero() {
               <motion.a
                 key={label}
                 href={href}
-                className="group p-3 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white hover:text-gray-900 transition-all duration-300"
-                whileHover={{ scale: 1.1, rotate: 5 }}
+                className="group p-3 rounded-full bg-slate-800/50 border border-slate-700 text-gray-400 hover:text-white hover:border-purple-500/50 hover:bg-slate-800 transition-all duration-300 relative overflow-hidden"
+                whileHover={{ scale: 1.1, y: -2 }}
                 whileTap={{ scale: 0.9 }}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Icon className="w-6 h-6" />
+                <Icon className="w-5 h-5 relative z-10" />
+                <div className="absolute inset-0 bg-purple-500/10 scale-0 group-hover:scale-100 rounded-full transition-transform duration-300" />
               </motion.a>
             ))}
           </motion.div>
@@ -178,22 +176,22 @@ export default function Hero() {
             variants={fadeInUp}
             className="flex flex-col items-center"
           >
-            <span className="text-gray-400 text-sm mb-4">Scroll to explore</span>
+            <span className="text-gray-500 text-sm mb-4 tracking-widest uppercase text-[10px]">Scroll to explore</span>
             <motion.button
               onClick={() => {
-                document.getElementById('about')?.scrollIntoView({ 
-                  behavior: 'smooth' 
+                document.getElementById('about')?.scrollIntoView({
+                  behavior: 'smooth'
                 });
               }}
-              className="p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors"
-              animate={{ y: [0, 10, 0] }}
+              className="p-2 rounded-full border border-gray-800 text-gray-500 hover:text-white hover:border-gray-600 transition-colors"
+              animate={{ y: [0, 8, 0] }}
               transition={{
-                duration: 2,
+                duration: 1.5,
                 repeat: Infinity,
                 ease: "easeInOut",
               }}
             >
-              <ChevronDown className="w-6 h-6" />
+              <ChevronDown className="w-5 h-5" />
             </motion.button>
           </motion.div>
         </motion.div>

@@ -1,3 +1,5 @@
+import { PHASE_DEVELOPMENT_SERVER } from "next/dist/shared/lib/constants";
+
 // Types for Certificate data
 export interface Certificate {
   id: number;
@@ -16,7 +18,7 @@ export interface Certificate {
 // Certificate Categories for easy filtering
 export const CertificateCategories = {
   PROGRAMMING: "Programming",
-  WEB_DEVELOPMENT: "Web Development", 
+  WEB_DEVELOPMENT: "Web Development",
   COMPETITIVE_CODING: "Competitive Coding",
   COMPUTER_APPLICATIONS: "Computer Applications",
   PROFESSIONAL_DEVELOPMENT: "Professional Development",
@@ -33,31 +35,33 @@ export const CertificateSkills = {
   REACT: "React",
   NODEJS: "Node.js",
   TYPESCRIPT: "TypeScript",
-  
+  CODING: "Coding",
+  DEVELOPMENT: "Development",
+
   // Computer Applications
   COMPUTER_APPLICATIONS: "Computer Applications",
   MS_OFFICE: "MS Office",
   DATABASE_MANAGEMENT: "Database Management",
-  
+
   // Competitive Programming
   COMPETITIVE_PROGRAMMING: "Competitive Programming",
   DATA_STRUCTURES: "Data Structures",
   ALGORITHMS: "Algorithms",
   PROBLEM_SOLVING: "Problem Solving",
   CODING_CHALLENGES: "Coding Challenges",
-  
+
   // Professional Skills
   COMMUNITY_LEADERSHIP: "Community Leadership",
   MENTORING: "Mentoring",
   TECHNICAL_WRITING: "Technical Writing",
   CAREER_GROWTH: "Career Growth",
   PROFESSIONAL_DEVELOPMENT: "Professional Development",
-  
+
   // Industry & Standards
   BEST_PRACTICES: "Best Practices",
   INDUSTRY_STANDARDS: "Industry Standards",
   INDUSTRY_KNOWLEDGE: "Industry Knowledge",
-  
+
   // Other
   PROJECT_IMPLEMENTATION: "Project Implementation",
   SKILL_ASSESSMENT: "Skill Assessment",
@@ -70,6 +74,24 @@ export const CertificateSkills = {
 
 // Your Certificates Data - Easy to maintain and update
 export const certificates: Certificate[] = [
+  // -------------------------------------------------------------------------
+  // ➕ PASTE NEW CERTIFICATE BELOW THIS LINE
+  // -------------------------------------------------------------------------
+  // {
+  //   id: 999,
+  //   title: "New Certificate Title",
+  //   issuer: "Issuer Name",
+  //   date: "2024",
+  //   credentialId: "ID-123",
+  //   description: "Short description...",
+  //   skills: [CertificateSkills.PROGRAMMING],
+  //   credentialUrl: "#",
+  //   image: "/images/certificates/placeholder.png",
+  //   verified: true,
+  //   featured: false
+  // },
+  // -------------------------------------------------------------------------
+
   {
     id: 1,
     title: "Advanced Diploma in Computer Applications (ADCA)",
@@ -182,6 +204,105 @@ export const certificates: Certificate[] = [
     image: "/images/certificates/New delhi mucipal certificate.jpg",
     verified: true,
     featured: false
+  },
+  {
+    id: 7,
+    title: "Technology Job Simulation Certificate",
+    issuer: "Deloitte",
+    date: "27-12-2025",
+    credentialId: "LvcKRjX29ujbqmEwa",
+    description: "Official certificate from Deloitte for completion of technology job simulation program ,Over the period of December 2025, SHIVAM KUMAR has completed practical tasks .",
+    skills: [
+      CertificateSkills.CODING_CHALLENGES,
+      CertificateSkills.PUBLIC_SERVICE,
+      CertificateSkills.MUNICIPAL_OPERATIONS,
+      CertificateSkills.CIVIC_KNOWLEDGE
+    ],
+    credentialUrl: "#", // TODO: Add actual credential URL
+    image: "/images/certificates/Deloitte_Job_Simulation.png",
+    verified: true,
+    featured: true
+  },
+  {
+    id: 8,
+    title: "Data Labeling Job Simulation",
+    issuer: "Forage",
+    date: "2024",
+    credentialId: "FORAGE-DL-2024",
+    description: "Completed practical task simulation in data labeling and data quality assurance.",
+    skills: [
+      CertificateSkills.DATA_STRUCTURES,
+      CertificateSkills.INDUSTRY_STANDARDS
+    ],
+    credentialUrl: "#",
+    image: "/images/certificates/Data Labeling Job Simulation.png",
+    verified: true,
+    featured: false
+  },
+  {
+    id: 9,
+    title: "Cybersecurity Job Simulation",
+    issuer: "Deloitte Australia",
+    date: "2024",
+    credentialId: "DELOITTE-CYBER-2024",
+    description: "Virtual experience program covering cybersecurity strategy and incident response.",
+    skills: [
+      CertificateSkills.INDUSTRY_KNOWLEDGE,
+      CertificateSkills.BEST_PRACTICES
+    ],
+    credentialUrl: "#",
+    image: "/images/certificates/Deloitte Australia Cyber Job Simulation.png",
+    verified: true,
+    featured: false
+  },
+  {
+    id: 10,
+    title: "Data Analytics Job Simulation",
+    issuer: "Deloitte",
+    date: "2024",
+    credentialId: "DELOITTE-DA-2024",
+    description: "Simulation of data analytics tasks including data cleaning, modeling, and visualization.",
+    skills: [
+      CertificateSkills.DATABASE_MANAGEMENT,
+      CertificateSkills.PROBLEM_SOLVING
+    ],
+    credentialUrl: "#",
+    image: "/images/certificates/Diloitte Data_Analytics_certificate.png",
+    verified: true,
+    featured: false
+  },
+  {
+    id: 11,
+    title: "Hack & Fix Hackathon",
+    issuer: "Community Event",
+    date: "2024",
+    credentialId: "HACK-FIX-2024",
+    description: "Certificate of participation/achievement in the Hack & Fix coding hackathon.",
+    skills: [
+      CertificateSkills.CODING_CHALLENGES,
+      CertificateSkills.PROBLEM_SOLVING,
+      CertificateSkills.COMPETITIVE_PROGRAMMING
+    ],
+    credentialUrl: "#",
+    image: "/images/certificates/Hack&Fix certificate.png",
+    verified: true,
+    featured: false
+  },
+  {
+    id: 12,
+    title: "Red Team Operation",
+    issuer: "Cybersecurity Training",
+    date: "2024",
+    credentialId: "RED-TEAM-2024",
+    description: "Training certification in offensive security and red teaming operations.",
+    skills: [
+      CertificateSkills.INDUSTRY_STANDARDS,
+      CertificateSkills.BEST_PRACTICES
+    ],
+    credentialUrl: "#",
+    image: "/images/certificates/Red_team.png",
+    verified: true,
+    featured: false
   }
 ];
 
@@ -191,7 +312,7 @@ export const getFeaturedCertificates = (): Certificate[] => {
 };
 
 export const getCertificatesByCategory = (category: string): Certificate[] => {
-  return certificates.filter(cert => 
+  return certificates.filter(cert =>
     cert.skills.some(skill => skill.toLowerCase().includes(category.toLowerCase()))
   );
 };
