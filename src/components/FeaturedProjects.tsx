@@ -7,7 +7,10 @@ import { getFeaturedProjects, type Project } from "@/data/projects";
 import { fadeInUp, staggerContainer } from "@/lib/utils";
 
 export default function FeaturedProjects() {
-    const featuredProjects = getFeaturedProjects().slice(0, 3); // Top 3 featured only
+    // Sort by id descending (newest first) to match Projects page order, then take top 3
+    const featuredProjects = getFeaturedProjects()
+        .sort((a, b) => b.id - a.id)
+        .slice(0, 3);
 
     return (
         <section className="py-20 bg-gray-50 dark:bg-gray-900/50 relative overflow-hidden">

@@ -43,7 +43,23 @@ export default function RecruiterPage() {
 
             setResult(data);
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Something went wrong");
+            // Map raw API errors to user-friendly messages
+            const rawMsg = err instanceof Error ? err.message : "";
+            if (
+                rawMsg.toLowerCase().includes("no endpoints") ||
+                rawMsg.toLowerCase().includes("model") ||
+                rawMsg.toLowerCase().includes("openrouter") ||
+                rawMsg.toLowerCase().includes("api key") ||
+                rawMsg.toLowerCase().includes("api_key")
+            ) {
+                setError("The AI service is temporarily unavailable. Please try again in a moment.");
+            } else if (rawMsg.toLowerCase().includes("failed to fetch") || rawMsg.toLowerCase().includes("network")) {
+                setError("Network error. Please check your connection and try again.");
+            } else if (rawMsg.toLowerCase().includes("too short")) {
+                setError("Please paste a more detailed job description (at least a few lines).");
+            } else {
+                setError("Unable to analyze the match right now. Please try again shortly.");
+            }
         } finally {
             setLoading(false);
         }
@@ -104,9 +120,14 @@ export default function RecruiterPage() {
 
                     {/* Error State */}
                     {error && (
-                        <div className="p-4 mb-8 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900 flex items-center gap-3">
-                            <AlertCircle className="w-5 h-5" /> {error}
-                        </div>
+                        <motion.div
+                            initial={{ opacity: 0, y: -8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="p-4 mb-8 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900 flex items-start gap-3"
+                        >
+                            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                            <span>{error}</span>
+                        </motion.div>
                     )}
 
                     {/* Results Section */}

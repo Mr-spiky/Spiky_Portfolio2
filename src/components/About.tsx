@@ -1,12 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { Download, MapPin, Calendar, Coffee, Code2, Heart, Sparkles } from "lucide-react";
 import { experiences } from "@/data/profile";
 import { fadeInUp, fadeInLeft, fadeInRight, staggerContainer } from "@/lib/utils";
+import ResumeGateModal from "@/components/ResumeGateModal";
 
 export default function About() {
+  const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
+
   const handleImageError = () => {
     console.log('Profile image failed to load');
   };
@@ -136,10 +140,9 @@ export default function About() {
               </motion.div>
             </div>
 
-            {/* Download Resume Button */}
-            <motion.a
-              href="/resume.pdf"
-              download="Shivam_Kumar_Resume.pdf"
+            {/* Download Resume Button — Gated for privacy & audit */}
+            <motion.button
+              onClick={() => setIsResumeModalOpen(true)}
               className="group relative inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full text-white font-semibold transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/25 overflow-hidden"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -170,7 +173,7 @@ export default function About() {
 
               {/* Glow effect */}
               <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full blur opacity-75 group-hover:opacity-100 transition-opacity -z-10"></div>
-            </motion.a>
+            </motion.button>
           </motion.div>
 
           {/* Right Side - Description & Experience */}
@@ -187,20 +190,37 @@ export default function About() {
                 className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed"
                 variants={fadeInUp}
               >
-                Hi there! I'm <span className="font-semibold text-purple-600">Shivam Kumar</span>,
-                a passionate Full Stack Developer with a love for creating exceptional digital experiences.
-                I specialize in modern web technologies and have a knack for turning complex problems
-                into simple, elegant solutions.
+                Hi there! I'm <span className="font-semibold text-purple-600">Shivam Kumar</span> —
+                a Full Stack Developer who ships <span className="font-semibold text-gray-900 dark:text-white">AI-powered web apps</span> and builds communities.
+                I've built 15+ production-ready projects, shipped AI-powered features in production,
+                and founded <span className="font-semibold text-purple-600">CodeHive</span> — a student tech community running hackathons
+                and industry-connect events across Delhi NCR.
               </motion.p>
 
-              <motion.p
-                className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed"
+              {/* Stat Strip */}
+              <motion.div
+                className="grid grid-cols-2 gap-3"
                 variants={fadeInUp}
               >
-                When I'm not coding, you'll find me exploring new technologies, contributing to open-source
-                projects, or enjoying a good cup of coffee while brainstorming the next big idea.
-                I believe in writing clean, maintainable code and creating user experiences that delight.
-              </motion.p>
+                {[
+                  { number: "15+", label: "Projects Shipped", icon: "🚀" },
+                  { number: "2000+", label: "Community Members", icon: "👥" },
+                  { number: "3+", label: "Hackathons Organized", icon: "🏆" },
+                  { number: "2024–Now", label: "Building & Growing", icon: "📈" },
+                ].map((stat) => (
+                  <motion.div
+                    key={stat.label}
+                    className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700"
+                    whileHover={{ scale: 1.03, borderColor: "rgba(139,92,246,0.4)" }}
+                  >
+                    <span className="text-xl">{stat.icon}</span>
+                    <div>
+                      <div className="text-lg font-bold text-gray-900 dark:text-white leading-none">{stat.number}</div>
+                      <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{stat.label}</div>
+                    </div>
+                  </motion.div>
+                ))}
+              </motion.div>
             </div>
 
             {/* What I Do */}
@@ -291,6 +311,12 @@ export default function About() {
           </div>
         </motion.div>
       </div>
+
+      {/* Resume Gate Modal */}
+      <ResumeGateModal
+        isOpen={isResumeModalOpen}
+        onClose={() => setIsResumeModalOpen(false)}
+      />
     </section>
   );
-}
+}

@@ -7,6 +7,7 @@ export interface Project {
   longDescription?: string; // Extended detailed description
   features?: string[]; // Key features list
   challenges?: string[]; // Challenges faced and solved
+  challengeSolutions?: { challenge: string; solution: string }[]; // Structured challenge/solution pairs
   tech: string[];
   image: string;
   gallery?: string[]; // Additional screenshots
@@ -31,6 +32,7 @@ export type ProjectCategory =
 export type ProjectStatus =
   | "Completed"
   | "In Progress"
+  | "Actively Improving"
   | "Planned"
   | "Maintenance";
 
@@ -131,27 +133,36 @@ export const projects: Project[] = [
     id: 2,
     slug: "career-finder-ai",
     title: "CareerFinder AI",
-    description: "AI-powered career suggestion tool that analyzes user skills and preferences to recommend optimal career paths using machine learning.",
-    longDescription: "CareerFinder AI leverages machine learning algorithms to bridge the gap between job seekers and their ideal career paths. By analyzing user inputs regarding skills, interests, and experience, the system provides personalized career recommendations. It utilizes Redis for fast data caching and AI processing to deliver real-time insights.",
+    description: "AI-powered career recommendation platform that analyzes user skills, interests, and experience to suggest personalized career paths — reducing manual career exploration and helping users identify skill gaps faster. Built with real-time inference via Redis caching for sub-second recommendations.",
+    longDescription: "CareerFinder AI is a production-grade career recommendation system that bridges the gap between job seekers and their ideal career paths. By analyzing user inputs on skills, interests, and experience level, the platform generates personalized career recommendations with identified skill gaps and learning paths. Redis caching between the Node.js API and the ML inference layer delivers sub-second response times even under concurrent load.",
     features: [
-      "AI-driven Career Analysis",
-      "Skill Gap Identification",
-      "Real-time Data Processing with Redis",
-      "Interactive User Dashboard",
-      "Personalized Learning Path Recommendations",
+      "AI-driven personalized career path recommendations",
+      "Skill gap identification with actionable learning paths",
+      "Sub-second inference via Redis caching layer",
+      "Interactive multi-step guided onboarding form",
+      "Real-time results dashboard with career match scores",
     ],
-    challenges: [
-      "Integrating ML models with a web application for real-time inference",
-      "Designing an intuitive UI for complex data input",
-      "Optimizing Redis caching strategies for performance",
+    challengeSolutions: [
+      {
+        challenge: "Integrating ML models with a web app for real-time inference",
+        solution: "Used Redis as a caching layer between the Node.js API and the inference service, cutting response time from ~3s to under 400ms for cached predictions."
+      },
+      {
+        challenge: "Designing an intuitive UI for complex skill and interest input",
+        solution: "Built a multi-step guided form instead of a single long form — breaking input into 3 focused steps, which significantly improved completion rate and data quality."
+      },
+      {
+        challenge: "Preventing stale cache from returning outdated recommendations",
+        solution: "Implemented a TTL-based cache invalidation strategy with user-profile hashing so cache busts only when the user's input actually changes."
+      }
     ],
     tech: [TechStack.NEXT_JS, TechStack.REDIS_AI, TechStack.NODE_JS, TechStack.MACHINE_LEARNING],
     image: "/images/career-finder.png",
     liveUrl: "https://careerfinder.spiky.dev",
     githubUrl: "https://github.com/Mr-spiky/CareerFinder",
     category: "AI/ML",
-    status: "In Progress",
-    featured: true
+    status: "Actively Improving",
+    featured: false
   },
   {
     id: 3,

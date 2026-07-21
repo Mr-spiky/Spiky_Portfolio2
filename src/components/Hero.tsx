@@ -1,13 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { ChevronDown, Github, Linkedin, Mail, Code, Sparkles } from "lucide-react";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronDown, Github, Linkedin, Mail, Code, Sparkles, Users } from "lucide-react";
 import { fadeInUp, staggerContainer } from "@/lib/utils";
 import Link from "next/link";
 
+const TAGLINES = [
+  "Full Stack Developer",
+  "AI Engineer",
+  "Founder, CodeHive",
+];
+
 export default function Hero() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [taglineIndex, setTaglineIndex] = useState(0);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const { clientX, clientY, currentTarget } = e;
@@ -17,6 +24,13 @@ export default function Hero() {
       y: clientY - top,
     });
   };
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTaglineIndex((prev) => (prev + 1) % TAGLINES.length);
+    }, 2800);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <section
@@ -67,42 +81,39 @@ export default function Hero() {
             </span>
           </motion.h1>
 
-          {/* Animated Title */}
+          {/* Animated Cycling Tagline */}
           <motion.div
             variants={fadeInUp}
-            className="text-2xl md:text-4xl font-semibold mb-8 text-gray-200"
+            className="h-14 md:h-16 flex items-center justify-center mb-8"
           >
-            <motion.span
-              className="inline-block"
-              animate={{
-                backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
-              }}
-              transition={{
-                duration: 5,
-                repeat: Infinity,
-                ease: "linear",
-              }}
-              style={{
-                background: "linear-gradient(90deg, #A78BFA, #2DD4BF, #F472B6, #A78BFA)",
-                backgroundSize: "200% 100%",
-                backgroundClip: "text",
-                WebkitBackgroundClip: "text",
-                color: "transparent",
-              }}
-            >
-              Full Stack Developer
-            </motion.span>
-            <motion.span
-              className="inline-block ml-3 align-middle"
-              animate={{ rotate: [0, 10, -10, 0] }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            >
-              <Code className="w-8 h-8 md:w-10 md:h-10 text-purple-400" />
-            </motion.span>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={taglineIndex}
+                initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -20, filter: "blur(8px)" }}
+                transition={{ duration: 0.4, ease: "easeInOut" }}
+                className="flex items-center gap-3"
+              >
+                <motion.span
+                  className="text-2xl md:text-4xl font-semibold inline-block"
+                  style={{
+                    background: "linear-gradient(90deg, #A78BFA, #2DD4BF, #F472B6, #A78BFA)",
+                    backgroundSize: "200% 100%",
+                    backgroundClip: "text",
+                    WebkitBackgroundClip: "text",
+                    color: "transparent",
+                  }}
+                >
+                  {TAGLINES[taglineIndex]}
+                </motion.span>
+                {taglineIndex === 2 ? (
+                  <Users className="w-8 h-8 md:w-10 md:h-10 text-purple-400" />
+                ) : (
+                  <Code className="w-8 h-8 md:w-10 md:h-10 text-purple-400" />
+                )}
+              </motion.div>
+            </AnimatePresence>
           </motion.div>
 
           {/* Description */}
@@ -110,9 +121,8 @@ export default function Hero() {
             variants={fadeInUp}
             className="text-lg md:text-xl text-gray-400 mb-12 max-w-2xl mx-auto leading-relaxed"
           >
-            I craft exceptional digital experiences with cutting-edge technologies.
-            From stunning frontends to robust backends, I bring ideas to life with
-            passion, creativity, and clean code.
+            Building <span className="text-purple-300 font-medium">AI-powered web apps</span> — and leading{" "}
+            <span className="text-cyan-300 font-medium">CodeHive</span>, a 2000+ member student tech community across Delhi NCR.
           </motion.p>
 
           {/* CTA Buttons */}
@@ -152,9 +162,8 @@ export default function Hero() {
             className="flex justify-center gap-6 mb-12"
           >
             {[
-              { icon: Github, href: "https://github.com/Mr-spiky", label: "GitHub" },
-              { icon: Linkedin, href: "https://www.linkedin.com/in/shivam-kumar-58b63b32a/", label: "LinkedIn" },
-              { icon: Mail, href: "mailto:shivamkr1710@gmail.com", label: "Email" }
+              { icon: Github, href: "https://github.com/Mr-spiky", label: "GitHub", isExternal: true },
+              { icon: Linkedin, href: "https://www.linkedin.com/in/shivam-kumar-58b63b32a/", label: "LinkedIn", isExternal: true },
             ].map(({ icon: Icon, href, label }) => (
               <motion.a
                 key={label}
@@ -169,6 +178,18 @@ export default function Hero() {
                 <div className="absolute inset-0 bg-purple-500/10 scale-0 group-hover:scale-100 rounded-full transition-transform duration-300" />
               </motion.a>
             ))}
+
+            {/* Mail icon scrolls to contact — no raw email in DOM */}
+            <motion.button
+              onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+              aria-label="Contact me"
+              className="group p-3 rounded-full bg-slate-800/50 border border-slate-700 text-gray-400 hover:text-white hover:border-purple-500/50 hover:bg-slate-800 transition-all duration-300 relative overflow-hidden"
+              whileHover={{ scale: 1.1, y: -2 }}
+              whileTap={{ scale: 0.9 }}
+            >
+              <Mail className="w-5 h-5 relative z-10" />
+              <div className="absolute inset-0 bg-purple-500/10 scale-0 group-hover:scale-100 rounded-full transition-transform duration-300" />
+            </motion.button>
           </motion.div>
 
           {/* Scroll Indicator */}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ExternalLink, Github, Filter, Code, Sparkles, ArrowRight } from "lucide-react";
 import Link from "next/link";
@@ -17,18 +17,24 @@ export default function Projects() {
   const [filter, setFilter] = useState<string>("All");
   const [hoveredProject, setHoveredProject] = useState<number | null>(null);
 
-  const categories: string[] = ["All", ...getProjectCategories()];
+  // useMemo + alphabetical sort = deterministic on both SSR and CSR (fixes hydration mismatch)
+  const categories: string[] = useMemo(
+    () => ["All", ...getProjectCategories().sort()],
+    []
+  );
 
-  const filteredProjects = filter === "All"
-    ? projects // Show ALL projects when "All" is selected
-    : projects.filter(project => project.category === filter);
+  const filteredProjects = useMemo(() => {
+    const base = filter === "All"
+      ? projects
+      : projects.filter(project => project.category === filter);
 
-  // Sort: Featured projects first, then by ID (descending/newest)
-  filteredProjects.sort((a, b) => {
-    if (a.featured && !b.featured) return -1;
-    if (!a.featured && b.featured) return 1;
-    return b.id - a.id; // Newest first
-  });
+    // Spread before sort — never mutate the original array (avoids SSR divergence)
+    return [...base].sort((a, b) => {
+      if (a.featured && !b.featured) return -1;
+      if (!a.featured && b.featured) return 1;
+      return b.id - a.id;
+    });
+  }, [filter]);
 
   const getCategoryColor = (category: string) => {
     const colors = {

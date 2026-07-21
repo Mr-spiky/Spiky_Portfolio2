@@ -4,18 +4,22 @@ import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { Send, Mail, Phone, MapPin, Github, Linkedin, Twitter, MessageCircle, CheckCircle, Sparkles, Download, AlertCircle } from "lucide-react";
 import { fadeInUp, fadeInLeft, fadeInRight, staggerContainer } from "@/lib/utils";
-import emailjs from '@emailjs/browser';
+import { TurnstileWidget } from "./TurnstileWidget";
+import { validateContactForm } from "@/lib/security";
+import ResumeGateModal from "./ResumeGateModal";
 
 export default function Contact() {
+  const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     subject: "",
     message: ""
   });
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [isOptimizing, setIsOptimizing] = useState(false); // New State
+  const [isOptimizing, setIsOptimizing] = useState(false);
   const [error, setError] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -55,58 +59,55 @@ export default function Contact() {
     setError("");
 
     try {
-      // Validate form data
-      if (!formData.name.trim() || !formData.email.trim() || !formData.subject.trim() || !formData.message.trim()) {
-        throw new Error("Please fill in all required fields");
+      // Validate form locally first
+      const validation = validateContactForm(formData);
+      if (!validation.valid) {
+        setError(validation.errors[0]);
+        setIsSubmitting(false);
+        return;
       }
 
-      // Email validation
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(formData.email)) {
-        throw new Error("Please enter a valid email address");
+      // Check Turnstile token — show friendly message, don't hard-block
+      if (!turnstileToken) {
+        setError("Almost there! Please wait a second for the security check to complete, then try again.");
+        setIsSubmitting(false);
+        return;
       }
 
-      // Prepare template parameters for EmailJS
-      const templateParams = {
-        from_name: formData.name,
-        from_email: formData.email,
-        subject: formData.subject,
-        message: formData.message,
-        to_name: "Shivam Kumar", // Your name
-        reply_to: formData.email,
-      };
+      // Send to secure API endpoint
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...formData,
+          turnstileToken,
+        }),
+      });
 
-      // Send email using EmailJS
-      // You'll need to replace these with your actual EmailJS credentials
-      // For now, we'll use a fallback method
-      try {
-        const result = await emailjs.send(
-          'service_your_id', // Replace with your EmailJS service ID
-          'template_your_id', // Replace with your EmailJS template ID
-          templateParams,
-          'your_public_key' // Replace with your EmailJS public key
-        );
-        console.log('Email sent successfully:', result);
-      } catch (emailError) {
-        console.log('EmailJS not configured, using fallback method');
-        // Fallback: Open default email client
-        const subject = encodeURIComponent(formData.subject);
-        const body = encodeURIComponent(
-          `Hi Shivam,\n\nName: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}\n\nSent from your portfolio contact form.`
-        );
-        const mailtoLink = `mailto:shivamkr1710@gmail.com?subject=${subject}&body=${body}`;
-        window.open(mailtoLink, '_blank');
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to send message");
       }
 
       setSubmitted(true);
       setFormData({ name: "", email: "", subject: "", message: "" });
+      setTurnstileToken("");
+      console.log("✅ Message sent successfully");
 
       // Reset success message after 8 seconds
       setTimeout(() => setSubmitted(false), 8000);
 
-    } catch (error: any) {
-      console.error('Error sending email:', error);
-      setError(error.message || "Failed to send message. Please try again later.");
+    } catch (error: unknown) {
+      console.error('Error sending message:', error);
+      const msg = error instanceof Error ? error.message : "";
+      if (msg.includes("rate") || msg.includes("429")) {
+        setError("You've sent too many messages recently. Please wait a minute and try again.");
+      } else if (msg.includes("CAPTCHA") || msg.includes("captcha") || msg.includes("turnstile")) {
+        setError("Security check failed. Please refresh the page and try again.");
+      } else {
+        setError("Couldn't send your message right now. Please try again or email me directly at shivsim2005@gmail.com");
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -116,7 +117,8 @@ export default function Contact() {
     icon: any;
     title: string;
     content: string;
-    href: string;
+    href?: string;
+    onClick?: () => void;
     color: string;
     download?: string;
   };
@@ -125,31 +127,22 @@ export default function Contact() {
     {
       icon: Mail,
       title: "Email",
-      content: "shivamkr1710@gmail.com",
-      href: "mailto:shivamkr1710@gmail.com",
+      content: "hello@mrspiky.me",
+      href: "mailto:hello@mrspiky.me",
       color: "text-red-500"
-    },
-    {
-      icon: Phone,
-      title: "Phone",
-      content: "+91 XXX-XXX-XXXX",
-      href: "tel:+91XXXXXXXXXX",
-      color: "text-green-500"
     },
     {
       icon: MapPin,
       title: "Location",
-      content: "India",
-      href: "#",
+      content: "India (remote-friendly)",
       color: "text-blue-500"
     },
     {
       icon: Download,
       title: "Resume",
-      content: "Download CV",
-      href: "/resume.pdf",
+      content: "Download Securely",
+      onClick: () => setIsResumeModalOpen(true),
       color: "text-purple-500",
-      download: "Shivam_Kumar_Resume.pdf"
     }
   ];
 
@@ -226,9 +219,7 @@ export default function Contact() {
               <p className="text-gray-600 dark:text-gray-300">
                 Fill out the form below and I'll get back to you within 24 hours! ✨
               </p>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-                💡 <strong>Note:</strong> If EmailJS is not configured, clicking send will open your default email client.
-              </p>
+
             </div>
 
             {/* Success Message */}
@@ -316,7 +307,7 @@ export default function Contact() {
                     onChange={handleChange}
                     required
                     rows={6}
-                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white transition-all duration-300 resize-none hover:border-purple-400 dark:hover:border-purple-500 pr-12" // Added pr-12 for button space
+                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white transition-all duration-300 resize-none hover:border-purple-400 dark:hover:border-purple-500 pr-12"
                     placeholder="Tell me about your project, ask a question, or just say hi! I'd love to hear from you. 🚀"
                   />
                   {/* AI Polish Button */}
@@ -338,12 +329,28 @@ export default function Contact() {
                 </div>
               </motion.div>
 
+              {/* Turnstile CAPTCHA Widget */}
+              <motion.div variants={fadeInUp} className="w-full flex justify-center">
+                <TurnstileWidget
+                  siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""}
+                  onToken={(token) => setTurnstileToken(token)}
+                  onExpire={() => {
+                    setTurnstileToken("");
+                    setError("CAPTCHA expired. Please complete it again.");
+                  }}
+                  theme="light"
+                />
+              </motion.div>
+
               <motion.button
                 type="submit"
                 disabled={isSubmitting || submitted}
-                className={`group relative w-full px-8 py-4 rounded-lg text-white font-semibold transition-all duration-300 overflow-hidden ${isSubmitting || submitted
-                  ? 'bg-gray-400 dark:bg-gray-600 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-purple-600 to-pink-600 hover:shadow-xl hover:shadow-purple-500/25'
+                className={`group relative w-full px-8 py-4 rounded-lg text-white font-semibold transition-all duration-300 overflow-hidden ${
+                  isSubmitting || submitted
+                    ? 'bg-gray-400 dark:bg-gray-600 cursor-not-allowed'
+                    : !turnstileToken
+                    ? 'bg-purple-400 dark:bg-purple-700 cursor-wait'
+                    : 'bg-gradient-to-r from-purple-600 to-pink-600 hover:shadow-xl hover:shadow-purple-500/25'
                   }`}
                 variants={fadeInUp}
                 whileHover={!isSubmitting && !submitted ? { scale: 1.02 } : {}}
@@ -371,6 +378,15 @@ export default function Contact() {
                     <>
                       <CheckCircle className="w-5 h-5 text-green-300" />
                       <span>Message Sent!</span>
+                    </>
+                  ) : !turnstileToken ? (
+                    <>
+                      <motion.div
+                        className="w-4 h-4 border-2 border-white/60 border-t-white rounded-full"
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+                      />
+                      <span>Waiting for security check...</span>
                     </>
                   ) : (
                     <>
@@ -406,36 +422,48 @@ export default function Contact() {
             <div className="space-y-6">
               <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Contact Information</h3>
 
-              {contactInfo.map((info, index) => (
-                <motion.a
-                  key={info.title}
-                  href={info.href}
-                  download={info.download || undefined}
-                  className="group flex items-center gap-4 p-4 bg-white dark:bg-gray-900 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
-                  whileHover={{ x: 10, scale: 1.02 }}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                >
-                  <div className={`p-3 rounded-full bg-gray-100 dark:bg-gray-800 ${info.color} group-hover:scale-110 transition-transform`}>
-                    <info.icon className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-gray-900 dark:text-white">{info.title}</h4>
-                    <p className="text-gray-600 dark:text-gray-300">{info.content}</p>
-                  </div>
-                  {info.download && (
-                    <motion.div
-                      className="ml-auto"
-                      whileHover={{ rotate: 360 }}
-                      transition={{ duration: 0.6 }}
-                    >
-                      <Sparkles className="w-5 h-5 text-purple-500" />
-                    </motion.div>
-                  )}
-                </motion.a>
-              ))}
+
+              {contactInfo.map((info, index) => {
+                const isPlainText = !info.href && !info.onClick;
+                const Tag = isPlainText ? motion.div : motion.a;
+                const tagProps = isPlainText ? {} : {
+                  href: info.href || "#",
+                  onClick: (e: React.MouseEvent) => {
+                    if (info.onClick) { e.preventDefault(); info.onClick(); }
+                  },
+                  download: info.download || undefined,
+                };
+                return (
+                  <Tag
+                    key={info.title}
+                    {...(tagProps as any)}
+                    className="group flex items-center gap-4 p-4 bg-white dark:bg-gray-900 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                    whileHover={{ x: 10, scale: 1.02 }}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    viewport={{ once: true }}
+                  >
+                    <div className={`p-3 rounded-full bg-gray-100 dark:bg-gray-800 ${info.color} group-hover:scale-110 transition-transform`}>
+                      <info.icon className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-gray-900 dark:text-white">{info.title}</h4>
+                      <p className="text-gray-600 dark:text-gray-300">{info.content}</p>
+                    </div>
+                    {info.download && (
+                      <motion.div
+                        className="ml-auto"
+                        whileHover={{ rotate: 360 }}
+                        transition={{ duration: 0.6 }}
+                      >
+                        <Sparkles className="w-5 h-5 text-purple-500" />
+                      </motion.div>
+                    )}
+                  </Tag>
+                );
+              })}
+
             </div>
 
             {/* Social Links */}
@@ -483,6 +511,12 @@ export default function Contact() {
           </motion.div>
         </div>
       </div>
+
+      {/* Resume Gate Modal for Contact Section */}
+      <ResumeGateModal
+        isOpen={isResumeModalOpen}
+        onClose={() => setIsResumeModalOpen(false)}
+      />
     </section>
   );
 }

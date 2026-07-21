@@ -3,7 +3,46 @@
 import { motion } from "framer-motion";
 import { skills } from "@/data/profile";
 import { fadeInUp, fadeInLeft, fadeInRight, staggerContainer } from "@/lib/utils";
-import { Sparkles, TrendingUp } from "lucide-react";
+import { Sparkles, TrendingUp, Star, Zap, Circle } from "lucide-react";
+
+type Tier = "Advanced" | "Proficient" | "Familiar";
+
+const TIER_CONFIG: Record<Tier, {
+  label: string;
+  icon: React.ElementType;
+  className: string;
+  dotColor: string;
+}> = {
+  Advanced: {
+    label: "Advanced",
+    icon: Star,
+    className: "bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-700",
+    dotColor: "bg-purple-500",
+  },
+  Proficient: {
+    label: "Proficient",
+    icon: Zap,
+    className: "bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-700",
+    dotColor: "bg-blue-500",
+  },
+  Familiar: {
+    label: "Familiar",
+    icon: Circle,
+    className: "bg-gray-100 dark:bg-gray-700/50 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-600",
+    dotColor: "bg-gray-400",
+  },
+};
+
+function TierBadge({ tier }: { tier: string }) {
+  const config = TIER_CONFIG[tier as Tier] ?? TIER_CONFIG.Familiar;
+  const Icon = config.icon;
+  return (
+    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide ${config.className}`}>
+      <Icon className="w-3 h-3" />
+      {config.label}
+    </span>
+  );
+}
 
 export default function Skills() {
   return (
@@ -39,9 +78,18 @@ export default function Skills() {
             variants={fadeInUp}
             className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto"
           >
-            A comprehensive overview of my technical skills and proficiency levels
-            across different technologies and tools.
+            Technologies I work with, grouped by proficiency tier.
           </motion.p>
+
+          {/* Tier Legend */}
+          <motion.div variants={fadeInUp} className="flex items-center justify-center gap-4 mt-6 flex-wrap">
+            {(Object.entries(TIER_CONFIG) as [Tier, typeof TIER_CONFIG[Tier]][]).map(([tier, config]) => (
+              <div key={tier} className="flex items-center gap-1.5">
+                <div className={`w-2 h-2 rounded-full ${config.dotColor}`} />
+                <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">{config.label}</span>
+              </div>
+            ))}
+          </motion.div>
         </motion.div>
 
         <motion.div
@@ -65,54 +113,24 @@ export default function Skills() {
                 <div className="w-12 h-1 bg-gradient-to-r from-purple-600 to-pink-600 mx-auto rounded-full"></div>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-3">
                 {skillCategory.technologies.map((tech, techIndex) => (
                   <motion.div
                     key={tech.name}
-                    className="group"
+                    className="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-800/60 hover:bg-purple-50 dark:hover:bg-purple-900/10 transition-colors duration-200 group"
                     initial={{ opacity: 0, x: -20 }}
                     whileInView={{ opacity: 1, x: 0 }}
-                    transition={{ delay: techIndex * 0.1 }}
+                    transition={{ delay: techIndex * 0.07 }}
                     viewport={{ once: true }}
+                    whileHover={{ x: 4 }}
                   >
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-3">
-                        <span className="text-2xl">{tech.icon}</span>
-                        <span className="font-semibold text-gray-900 dark:text-white">
-                          {tech.name}
-                        </span>
-                      </div>
-                      <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                        {tech.level}%
+                    <div className="flex items-center gap-3">
+                      <span className="text-xl">{tech.icon}</span>
+                      <span className="font-semibold text-gray-900 dark:text-white text-sm">
+                        {tech.name}
                       </span>
                     </div>
-
-                    <div className="relative h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                      <motion.div
-                        className="absolute top-0 left-0 h-full bg-gradient-to-r from-purple-600 to-pink-600 rounded-full"
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${tech.level}%` }}
-                        transition={{
-                          duration: 1.5,
-                          delay: techIndex * 0.1,
-                          ease: "easeOut"
-                        }}
-                        viewport={{ once: true }}
-                      />
-
-                      {/* Animated shimmer effect */}
-                      <motion.div
-                        className="absolute top-0 left-0 h-full w-full bg-gradient-to-r from-transparent via-white/30 to-transparent"
-                        initial={{ x: "-100%" }}
-                        animate={{ x: "100%" }}
-                        transition={{
-                          duration: 2,
-                          repeat: Infinity,
-                          repeatDelay: 3,
-                          ease: "easeInOut"
-                        }}
-                      />
-                    </div>
+                    <TierBadge tier={tech.tier} />
                   </motion.div>
                 ))}
               </div>

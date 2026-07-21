@@ -1,4 +1,4 @@
-import { PHASE_DEVELOPMENT_SERVER } from "next/dist/shared/lib/constants";
+// Certificate data and helper functions
 
 // Types for Certificate data
 export interface Certificate {

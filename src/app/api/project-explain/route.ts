@@ -126,7 +126,7 @@ Please provide a professional explanation of this project based on the rules.`;
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        "model": "google/gemini-2.0-flash-001",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
         "messages": [
           { "role": "system", "content": SYSTEM_INSTRUCTION },
           { "role": "user", "content": userPrompt }

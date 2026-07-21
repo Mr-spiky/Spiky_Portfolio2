@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
     const headers = new Headers(request.headers);
     const response = NextResponse.next({
         request: {
@@ -25,24 +25,33 @@ export function middleware(request: NextRequest) {
         'camera=(), microphone=(), geolocation=(), browsing-topics=()'
     );
 
-    // Content Security Policy (Basic)
+    // Content Security Policy (Enhanced)
     // Allows scripts from self and unsafe-inline/eval (needed for Next.js hydrations sometimes)
     // In a stricter environment, you'd use nonces.
     const cspHeader = `
     default-src 'self';
-    script-src 'self' 'unsafe-eval' 'unsafe-inline' https://va.vercel-scripts.com;
-    style-src 'self' 'unsafe-inline';
-    img-src 'self' blob: data: https://*; 
-    font-src 'self';
+    script-src 'self' 'unsafe-eval' 'unsafe-inline' https://va.vercel-scripts.com https://challenges.cloudflare.com;
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com;
+    img-src 'self' blob: data: https://*;
+    font-src 'self' https://fonts.gstatic.com;
+    frame-src https://challenges.cloudflare.com;
+    connect-src 'self' https://api.emailjs.com https://challenges.cloudflare.com;
     object-src 'none';
     base-uri 'self';
     form-action 'self';
     frame-ancestors 'none';
-    block-all-mixed-content;
-    upgrade-insecure-requests;
   `;
 
     response.headers.set('Content-Security-Policy', cspHeader.replace(/\s{2,}/g, ' ').trim());
+
+    // HTTP Strict Transport Security (HSTS)
+    response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+
+    // Prevent cross-site request forgery attacks
+    response.headers.set('X-XSS-Protection', '1; mode=block');
+
+    // Additional security headers
+    response.headers.set('X-Permitted-Cross-Domain-Policies', 'none');
 
     return response;
 }

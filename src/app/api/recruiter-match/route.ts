@@ -80,7 +80,7 @@ export async function POST(req: Request) {
                 "X-Title": "Spiky Portfolio"
             },
             body: JSON.stringify({
-                "model": "google/gemini-2.0-flash-001",
+                "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
                 "messages": [
                     { "role": "system", "content": SYSTEM_INSTRUCTION },
                     { "role": "user", "content": userPrompt }
@@ -110,8 +110,9 @@ export async function POST(req: Request) {
 
     } catch (error) {
         console.error("Error in recruiter match:", error);
+        // Return a sanitized message — never expose raw API/model errors to the client
         return NextResponse.json(
-            { error: error instanceof Error ? error.message : "Analysis failed" },
+            { error: "Analysis failed. Please try again in a moment." },
             { status: 500 }
         );
     }

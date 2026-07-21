@@ -40,7 +40,7 @@ export async function POST(req: Request) {
                 "X-Title": "Spiky Portfolio"
             },
             body: JSON.stringify({
-                "model": "google/gemini-2.0-flash-001",
+                "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
                 "messages": [
                     { "role": "system", "content": SYSTEM_INSTRUCTION },
                     { "role": "user", "content": `Rewrite this message: "${message}"` }

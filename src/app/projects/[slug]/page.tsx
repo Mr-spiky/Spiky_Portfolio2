@@ -97,12 +97,15 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                             <span className="px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 font-medium">
                                 {project.category}
                             </span>
-                            <span className={`px-3 py-1 rounded-full font-medium ${project.status === 'Completed'
+                        <span className={`px-3 py-1 rounded-full font-medium ${
+                            project.status === 'Completed'
                                 ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400'
-                                : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400'
-                                }`}>
-                                {project.status}
-                            </span>
+                                : project.status === 'Actively Improving'
+                                    ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
+                                    : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400'
+                        }`}>
+                            {project.status}
+                        </span>
                         </div>
 
                         <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-gray-900 via-purple-800 to-gray-900 dark:from-white dark:via-purple-400 dark:to-white bg-clip-text text-transparent pb-2">
@@ -202,15 +205,39 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                             </section>
                         )}
 
-                        {project.challenges && (
+                        {/* Challenges & Solutions — structured pairs or fallback list */}
+                        {(project.challengeSolutions || project.challenges) && (
                             <section>
-                                <h2 className="text-2xl font-bold mb-6">Challenges & Solutions</h2>
-                                <div className="space-y-4">
-                                    {project.challenges.map((challenge, idx) => (
-                                        <div key={idx} className="p-5 border-l-4 border-purple-500 bg-purple-50 dark:bg-purple-900/10 rounded-r-xl">
-                                            <p className="text-gray-700 dark:text-gray-300 italic">"{challenge}"</p>
-                                        </div>
-                                    ))}
+                                <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                                    <CodeIcon className="w-6 h-6 text-purple-500" />
+                                    Challenges &amp; Solutions
+                                </h2>
+                                <div className="space-y-5">
+                                    {project.challengeSolutions
+                                        ? project.challengeSolutions.map((cs, idx) => (
+                                            <div key={idx} className="rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+                                                {/* Challenge */}
+                                                <div className="flex items-start gap-3 p-4 bg-red-50 dark:bg-red-900/10 border-b border-gray-200 dark:border-gray-700">
+                                                    <span className="flex-shrink-0 px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-[11px] font-bold rounded uppercase tracking-wider mt-0.5">
+                                                        Challenge
+                                                    </span>
+                                                    <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">{cs.challenge}</p>
+                                                </div>
+                                                {/* Solution */}
+                                                <div className="flex items-start gap-3 p-4 bg-green-50 dark:bg-green-900/10">
+                                                    <span className="flex-shrink-0 px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 text-[11px] font-bold rounded uppercase tracking-wider mt-0.5">
+                                                        Solution
+                                                    </span>
+                                                    <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">{cs.solution}</p>
+                                                </div>
+                                            </div>
+                                        ))
+                                        : project.challenges!.map((challenge, idx) => (
+                                            <div key={idx} className="p-5 border-l-4 border-purple-500 bg-purple-50 dark:bg-purple-900/10 rounded-r-xl">
+                                                <p className="text-gray-700 dark:text-gray-300">{challenge}</p>
+                                            </div>
+                                        ))
+                                    }
                                 </div>
                             </section>
                         )}

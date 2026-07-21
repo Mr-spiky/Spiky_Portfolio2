@@ -14,18 +14,22 @@ export default function Footer() {
     {
       icon: Github,
       href: "https://github.com/Mr-spiky",
-      label: "GitHub"
+      label: "GitHub",
+      isExternal: true,
     },
     {
       icon: Linkedin,
       href: "https://www.linkedin.com/in/shivam-kumar-58b63b32a/",
-      label: "LinkedIn"
+      label: "LinkedIn",
+      isExternal: true,
     },
+    // Mail icon scrolls to contact — no raw email in DOM
     {
       icon: Mail,
-      href: "mailto:shivamkr1710@gmail.com",
-      label: "Email"
-    }
+      href: "#contact",
+      label: "Email",
+      isExternal: false,
+    },
   ];
 
   return (
@@ -136,8 +140,12 @@ export default function Footer() {
                 <motion.a
                   key={social.label}
                   href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={social.isExternal ? "_blank" : undefined}
+                  rel={social.isExternal ? "noopener noreferrer" : undefined}
+                  onClick={!social.isExternal ? (e) => {
+                    e.preventDefault();
+                    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                  } : undefined}
                   className="p-3 bg-gray-800 rounded-full text-gray-400 hover:text-white hover:bg-purple-600 transition-all duration-300"
                   whileHover={{ scale: 1.1, y: -2 }}
                   whileTap={{ scale: 0.95 }}
@@ -147,15 +155,15 @@ export default function Footer() {
               ))}
             </div>
 
-            {/* Contact Button */}
-            <motion.a
-              href="mailto:shivsim2005@gmail.com"
+            {/* Contact Button — scrolls to form, no raw email */}
+            <motion.button
+              onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
               className="inline-block mt-4 px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full text-white font-semibold hover:shadow-lg hover:shadow-purple-500/25 transition-all duration-300"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
               Start a Project
-            </motion.a>
+            </motion.button>
           </motion.div>
         </div>
 

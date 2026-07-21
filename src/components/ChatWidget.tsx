@@ -1,200 +1,282 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MessageCircle, X, Send, Sparkles, User, Bot } from "lucide-react";
+import { X, Send, MessageSquare, Sparkles } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 
 interface Message {
-    role: "user" | "assistant";
-    content: string;
+  role: "user" | "assistant";
+  content: string;
+  ts: number; // timestamp
+}
+
+const SUGGESTED_QUESTIONS = [
+  "What can Shivam build?",
+  "Is he available for hire?",
+  "Show me his best projects",
+];
+
+const WELCOME_MESSAGE: Message = {
+  role: "assistant",
+  content:
+    "Hi! I'm **ShivAI** — I know everything about Shivam's work. Ask me about his skills, projects, or availability.",
+  ts: Date.now(),
+};
+
+function formatTime(ts: number) {
+  return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
 export default function ChatWidget() {
-    const [isOpen, setIsOpen] = useState(false);
-    const [messages, setMessages] = useState<Message[]>([
-        { role: "assistant", content: "Hi! I'm Shivam's AI Assistant. Ask me anything about his projects, skills, or experience! 🚀" }
-    ]);
-    const [input, setInput] = useState("");
-    const [loading, setLoading] = useState(false);
-    const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-    const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    };
+  const scrollToBottom = useCallback(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, []);
 
-    useEffect(() => {
-        scrollToBottom();
-    }, [messages, isOpen]);
+  useEffect(() => { scrollToBottom(); }, [messages, loading]);
 
-    useEffect(() => {
-        const handleOpenChat = () => setIsOpen(true);
-        window.addEventListener('open-chat', handleOpenChat);
-        return () => window.removeEventListener('open-chat', handleOpenChat);
-    }, []);
+  useEffect(() => {
+    const handleOpenChat = () => setIsOpen(true);
+    window.addEventListener("open-chat", handleOpenChat);
+    return () => window.removeEventListener("open-chat", handleOpenChat);
+  }, []);
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!input.trim() || loading) return;
+  useEffect(() => {
+    if (isOpen) setTimeout(() => inputRef.current?.focus(), 300);
+  }, [isOpen]);
 
-        const userMessage = { role: "user" as const, content: input };
-        setMessages(prev => [...prev, userMessage]);
-        setInput("");
-        setLoading(true);
+  const sendMessage = useCallback(async (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || loading) return;
 
-        try {
-            const res = await fetch("/api/chat-agent", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    messages: [...messages, userMessage].slice(-6) // Send context (last 6 messages)
-                }),
-            });
+    const userMsg: Message = { role: "user", content: trimmed, ts: Date.now() };
+    setMessages(prev => [...prev, userMsg]);
+    setInput("");
+    setLoading(true);
+    setErrorMsg(null);
 
-            const data = await res.json();
+    try {
+      const allMessages = [...messages, userMsg];
+      const res = await fetch("/api/chat-agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: allMessages.slice(-8).map(({ role, content }) => ({ role, content })),
+        }),
+      });
 
-            if (data.content) {
-                setMessages(prev => [...prev, { role: "assistant", content: data.content }]);
-            }
-        } catch (error) {
-            console.error("Chat error:", error);
-            setMessages(prev => [...prev, { role: "assistant", content: "I'm having trouble connecting right now. Please try again later!" }]);
-        } finally {
-            setLoading(false);
-        }
-    };
+      const data = await res.json();
 
-    return (
-        <>
-            {/* Sidebar Chat Window */}
-            <AnimatePresence>
-                {isOpen && (
-                    <>
-                        {/* Backdrop for mobile */}
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 0.5 }}
-                            exit={{ opacity: 0 }}
-                            onClick={() => setIsOpen(false)}
-                            className="fixed inset-0 bg-black/20 z-40 md:hidden backdrop-blur-sm"
-                        />
+      if (!res.ok || data.error) {
+        setErrorMsg(data.error || "Something went wrong. Please try again.");
+        return;
+      }
 
-                        <motion.div
-                            initial={{ x: "100%", opacity: 0.5 }}
-                            animate={{ x: 0, opacity: 1 }}
-                            exit={{ x: "100%", opacity: 0.5 }}
-                            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                            className="fixed top-0 right-0 h-full w-full md:w-[450px] bg-white dark:bg-gray-900 shadow-2xl z-50 flex flex-col border-l border-gray-200 dark:border-gray-800"
-                        >
-                            {/* Header */}
-                            <div className="p-6 bg-gradient-to-r from-purple-600 to-pink-600 flex items-center justify-between text-white shadow-md flex-shrink-0">
-                                <div className="flex items-center gap-3">
-                                    <div className="p-2 bg-white/20 rounded-full backdrop-blur-md">
-                                        <Sparkles className="w-6 h-6 text-yellow-300" />
-                                    </div>
-                                    <div>
-                                        <h3 className="font-bold text-lg">Ask ShivamAI</h3>
-                                        <div className="flex items-center gap-2 opacity-90">
-                                            <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(74,222,128,0.8)]" />
-                                            <span className="text-xs font-medium">Online & Ready to Help</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <button
-                                    onClick={() => setIsOpen(false)}
-                                    className="p-2 hover:bg-white/20 rounded-full transition-colors active:scale-95 transform"
-                                >
-                                    <X className="w-6 h-6" />
-                                </button>
-                            </div>
+      if (data.content) {
+        setMessages(prev => [...prev, { role: "assistant", content: data.content, ts: Date.now() }]);
+      }
+    } catch {
+      setErrorMsg("Network error. Please check your connection and retry.");
+    } finally {
+      setLoading(false);
+    }
+  }, [loading, messages]);
 
-                            {/* Messages Area */}
-                            <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-gray-50 dark:bg-gray-800/50">
-                                {messages.map((msg, idx) => (
-                                    <div
-                                        key={idx}
-                                        className={`flex items-start gap-3 ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}
-                                    >
-                                        <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm ${msg.role === "user" ? "bg-purple-100 dark:bg-purple-900/30 text-purple-600" : "bg-gradient-to-br from-blue-500 to-purple-500 text-white"
-                                            }`}>
-                                            {msg.role === "user" ? <User className="w-5 h-5" /> : <Bot className="w-5 h-5" />}
-                                        </div>
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    sendMessage(input);
+  };
 
-                                        <div
-                                            className={`max-w-[85%] rounded-2xl px-5 py-3 text-sm leading-relaxed shadow-sm ${msg.role === "user"
-                                                ? "bg-purple-600 text-white rounded-tr-none"
-                                                : "bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-100 dark:border-gray-700 rounded-tl-none"
-                                                }`}
-                                        >
-                                            {msg.content}
-                                        </div>
-                                    </div>
-                                ))}
+  return (
+    <>
+      {/* ── Sidebar Chat Panel ── */}
+      <AnimatePresence>
+        {isOpen && (
+          <>
+            {/* Mobile backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsOpen(false)}
+              className="fixed inset-0 bg-black/40 z-40 md:hidden"
+            />
 
-                                {loading && (
-                                    <div className="flex items-start gap-3">
-                                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
-                                            <Bot className="w-5 h-5" />
-                                        </div>
-                                        <div className="bg-white dark:bg-gray-800 rounded-2xl rounded-tl-none px-5 py-4 border border-gray-100 dark:border-gray-700 shadow-sm">
-                                            <div className="flex gap-1.5">
-                                                <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                                                <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                                                <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-                                <div ref={messagesEndRef} />
-                            </div>
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+              className="fixed top-0 right-0 h-full w-full md:w-[420px] z-50 flex flex-col bg-zinc-950 border-l border-zinc-800/80 shadow-2xl"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800/80 flex-shrink-0">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">
+                    <Sparkles className="w-4 h-4 text-violet-400" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-white tracking-tight">ShivAI</p>
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full" />
+                      <span className="text-[11px] text-zinc-500">Shivam Kumar's portfolio assistant</span>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-500 hover:text-white hover:bg-white/5 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
 
-                            {/* Input Area */}
-                            <form onSubmit={handleSubmit} className="p-4 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 flex-shrink-0">
-                                <div className="relative flex items-center gap-2">
-                                    <input
-                                        type="text"
-                                        value={input}
-                                        onChange={(e) => setInput(e.target.value)}
-                                        placeholder="Ask about skills, projects, or experience..."
-                                        className="flex-1 pl-5 pr-12 py-4 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white border-transparent focus:bg-white dark:focus:bg-gray-900 focus:ring-2 focus:ring-purple-500 transition-all text-sm outline-none"
-                                    />
-                                    <button
-                                        type="submit"
-                                        disabled={!input.trim() || loading}
-                                        className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:scale-105 active:scale-95 shadow-md"
-                                    >
-                                        <Send className="w-4 h-4" />
-                                    </button>
-                                </div>
-                                <div className="text-center mt-2">
-                                    <p className="text-[10px] text-gray-400 dark:text-gray-500">AI can make mistakes. Please verify important info.</p>
-                                </div>
-                            </form>
-                        </motion.div>
-                    </>
-                )}
-            </AnimatePresence>
-
-            {/* Floating Button (Only visible when CLOSED) */}
-            <AnimatePresence>
-                {!isOpen && (
-                    <motion.button
-                        initial={{ scale: 0, rotate: 180 }}
-                        animate={{ scale: 1, rotate: 0 }}
-                        exit={{ scale: 0, rotate: -180 }}
-                        onClick={() => setIsOpen(true)}
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        className="fixed bottom-6 right-6 z-40 group p-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-full shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all"
+              {/* Messages */}
+              <div className="flex-1 overflow-y-auto px-4 py-5 space-y-5 scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-transparent">
+                {messages.map((msg, idx) => (
+                  <div key={idx} className={`flex flex-col gap-1 ${msg.role === "user" ? "items-end" : "items-start"}`}>
+                    <div
+                      className={`max-w-[88%] px-4 py-3 rounded-2xl text-sm leading-relaxed ${
+                        msg.role === "user"
+                          ? "bg-violet-600 text-white rounded-br-sm"
+                          : "bg-zinc-800/80 text-zinc-100 border border-zinc-700/50 rounded-bl-sm"
+                      }`}
                     >
-                        <div className="relative">
-                            <MessageCircle className="w-7 h-7" />
-                            <span className="absolute top-0 right-0 w-3 h-3 bg-red-500 border-2 border-white dark:border-gray-900 rounded-full">
-                                <span className="absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75 animate-ping"></span>
-                            </span>
-                        </div>
-                    </motion.button>
+                      {msg.role === "assistant" ? (
+                        <ReactMarkdown
+                          components={{
+                            p: ({ children }) => <p className="mb-1.5 last:mb-0">{children}</p>,
+                            ul: ({ children }) => <ul className="list-disc list-inside space-y-1 my-1.5">{children}</ul>,
+                            ol: ({ children }) => <ol className="list-decimal list-inside space-y-1 my-1.5">{children}</ol>,
+                            li: ({ children }) => <li className="text-sm text-zinc-200">{children}</li>,
+                            strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
+                            em: ({ children }) => <em className="italic text-zinc-300">{children}</em>,
+                            a: ({ href, children }) => (
+                              <a href={href} target="_blank" rel="noopener noreferrer"
+                                className="text-violet-400 hover:text-violet-300 underline underline-offset-2 transition-colors">
+                                {children}
+                              </a>
+                            ),
+                            code: ({ children }) => (
+                              <code className="bg-white/5 border border-white/10 px-1.5 py-0.5 rounded text-xs font-mono text-violet-300">
+                                {children}
+                              </code>
+                            ),
+                          }}
+                        >
+                          {msg.content}
+                        </ReactMarkdown>
+                      ) : (
+                        msg.content
+                      )}
+                    </div>
+                    <span className="text-[10px] text-zinc-600 px-1">{formatTime(msg.ts)}</span>
+                  </div>
+                ))}
+
+                {/* Typing indicator */}
+                {loading && (
+                  <div className="flex items-start gap-3">
+                    <div className="bg-zinc-800/80 border border-zinc-700/50 rounded-2xl rounded-bl-sm px-4 py-3">
+                      <div className="flex gap-1 items-center h-4">
+                        {[0, 150, 300].map((delay, i) => (
+                          <span
+                            key={i}
+                            className="w-1.5 h-1.5 bg-zinc-500 rounded-full animate-bounce"
+                            style={{ animationDelay: `${delay}ms` }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 )}
-            </AnimatePresence>
-        </>
-    );
+
+                {/* Error banner */}
+                {errorMsg && (
+                  <div className="flex items-start gap-2 px-3 py-2.5 bg-red-950/40 border border-red-800/40 rounded-xl text-xs text-red-400">
+                    <span className="mt-0.5">⚠</span>
+                    <span>{errorMsg}</span>
+                  </div>
+                )}
+
+                <div ref={messagesEndRef} />
+              </div>
+
+              {/* Suggested questions — only on first load */}
+              {messages.length === 1 && (
+                <div className="px-4 pb-3 flex flex-wrap gap-2 flex-shrink-0">
+                  {SUGGESTED_QUESTIONS.map((q) => (
+                    <button
+                      key={q}
+                      onClick={() => sendMessage(q)}
+                      className="text-xs px-3 py-1.5 rounded-full border border-zinc-700 text-zinc-400 hover:text-white hover:border-violet-600/60 hover:bg-violet-600/10 transition-all"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Input */}
+              <form
+                onSubmit={handleSubmit}
+                className="px-4 pb-4 pt-3 border-t border-zinc-800/80 flex-shrink-0"
+              >
+                <div className="flex items-center gap-2 bg-zinc-900 border border-zinc-700/60 rounded-xl px-4 py-2.5 focus-within:border-violet-600/60 transition-colors">
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Ask about Shivam's skills, projects..."
+                    className="flex-1 bg-transparent text-sm text-white placeholder-zinc-600 outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!input.trim() || loading}
+                    className="w-7 h-7 flex items-center justify-center rounded-lg bg-violet-600 text-white disabled:opacity-30 disabled:cursor-not-allowed hover:bg-violet-500 transition-colors flex-shrink-0"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <p className="text-center text-[10px] text-zinc-700 mt-2">
+                  AI responses may not be 100% accurate — verify critical info directly.
+                </p>
+              </form>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* ── Floating Trigger Button ── */}
+      <AnimatePresence>
+        {!isOpen && (
+          <motion.button
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+            onClick={() => setIsOpen(true)}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 px-4 py-3 bg-zinc-900 border border-zinc-700/60 text-white rounded-2xl shadow-xl hover:border-violet-600/60 hover:bg-zinc-800 transition-all group"
+          >
+            <div className="w-6 h-6 rounded-md bg-violet-600/20 border border-violet-600/30 flex items-center justify-center">
+              <Sparkles className="w-3.5 h-3.5 text-violet-400" />
+            </div>
+            <span className="text-sm font-medium text-zinc-300 group-hover:text-white transition-colors">Ask ShivAI</span>
+            <span className="w-2 h-2 bg-emerald-400 rounded-full" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+    </>
+  );
 }
